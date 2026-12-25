@@ -1,0 +1,52 @@
+{% extends "delivery/base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<h2>Welcome, {{ username }}</h2>
+<div class="search-filter-card">
+<form method="get" class="filter-form">
+    <h4>Search &amp; filter jobs</h4>
+    <div class="form-grid">
+        <input type="text" name="q" value="{{ q }}" placeholder="Title or company">
+        <input type="text" name="location" value="{{ location }}" placeholder="Location">
+        <input type="text" name="skills" value="{{ skills }}" placeholder="Skills">
+        <input type="text" name="experience" value="{{ experience }}" placeholder="Experience">
+        <select name="employment_type">
+            <option value="All">All types</option>
+            <option {% if employment_type == 'Full-Time' %}selected{% endif %}>Full-Time</option>
+            <option {% if employment_type == 'Part-Time' %}selected{% endif %}>Part-Time</option>
+            <option {% if employment_type == 'Internship' %}selected{% endif %}>Internship</option>
+        </select>
+    </div>
+    <div class="filter-actions"><button type="submit">Search</button> <a href="{% url 'job_seeker_home' %}" class="btn btn-clear">Clear</a></div>
+</form>
+</div>
+<h3>Latest jobs ({{ jobs.paginator.count }})</h3>
+<div class="jobs-grid">
+    {% for job in jobs %}
+    <div class="job-card">
+        <img src="{{ job.company_logo }}" class="logo-thumb" alt="{{ job.company_name }} logo">
+        <h4>{{ job.job_title }}</h4>
+        <span class="company">{{ job.company_name }}</span>
+        <div class="job-meta">
+            <span class="badge {% if job.job_status == 'Active' %}badge-active{% else %}badge-closed{% endif %}">{{ job.job_status }}</span>
+            <span class="badge badge-fulltime">{{ job.employment_type }}</span>
+        </div>
+        <p>{{ job.job_location }} · {{ job.experience_required }}</p>
+        <p><strong>{{ job.salary_package }}</strong></p>
+        <p>Skills: {{ job.required_skills|truncatechars:60 }}</p>
+        <div class="job-actions">
+            <a href="{% url 'job_details' job.id %}" class="btn">Details</a>
+            {% if job.id in saved_job_ids %}<span class="badge">Saved</span>{% else %}
+            <form class="inline" method="post" action="{% url 'save_job' job.id %}">{% csrf_token %}<button class="btn-warning">Save</button></form>{% endif %}
+            {% if job.id in applied_job_ids %}<span class="badge badge-fulltime">Applied</span>{% elif job.job_status == 'Active' %}
+            <form class="inline" method="post" action="{% url 'apply_job' job.id %}">{% csrf_token %}<button class="btn-success">Apply</button></form>{% endif %}
+        </div>
+    </div>
+    {% empty %}<div class="empty-state">No jobs matched your search.</div>{% endfor %}
+</div>
+<div class="page-actions center">
+    {% if jobs.has_previous %}<a href="{% querystring page=jobs.previous_page_number %}">Previous</a>{% endif %}
+    Page {{ jobs.number }} of {{ jobs.paginator.num_pages }}
+    {% if jobs.has_next %}<a href="{% querystring page=jobs.next_page_number %}">Next</a>{% endif %}
+</div>
+{% endblock %}

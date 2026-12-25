@@ -1,0 +1,23 @@
+{% extends "delivery/base.html" %}
+{% block title %}Posted jobs{% endblock %}
+{% block content %}
+<h2>Posted jobs</h2>
+<a href="{% url 'open_add_job' %}" class="btn">Post new job</a>
+<div class="table-wrap"><table>
+    <tr><th>Job</th><th>Location &amp; Type</th><th>Openings</th><th>Salary</th><th>Status</th><th>Actions</th></tr>
+    {% for job in jobList %}
+    <tr>
+        <td><strong>{{ job.job_title }}</strong><br>{{ job.company_name }}</td>
+        <td>{{ job.job_location }}<br>{{ job.employment_type }}</td>
+        <td>{{ job.number_of_openings }}</td>
+        <td>{{ job.salary_package }}</td>
+        <td><span class="badge {% if job.job_status == 'Active' %}badge-active{% else %}badge-closed{% endif %}">{{ job.job_status }}</span></td>
+        <td>
+            <a href="{% url 'open_update_job' job.id %}" class="btn">Edit</a>
+            <a href="{% url 'open_manage_openings' job.id %}" class="btn">View applications</a>
+            <form class="inline" method="post" action="{% url 'delete_job' job.id %}" onsubmit="return confirm('Delete this job?')">{% csrf_token %}<button class="btn-danger">Delete</button></form>
+        </td>
+    </tr>
+    {% empty %}<tr><td colspan="6">No jobs posted yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

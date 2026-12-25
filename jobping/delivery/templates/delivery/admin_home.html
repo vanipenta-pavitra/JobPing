@@ -1,0 +1,9 @@
+{% extends "delivery/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Hiring Dashboard</h1>
+<p>Welcome, {{ user.username }}. {{ job_count }} jobs posted, {{ application_count }} applications.</p>
+<p><a href="{% url 'open_add_job' %}">Post a new job</a></p>
+<p><a href="{% url 'show_job' %}">Show all jobs</a></p>
+<p><a href="{% url 'view_applications' %}">View candidate applications</a></p>
+{% endblock %}

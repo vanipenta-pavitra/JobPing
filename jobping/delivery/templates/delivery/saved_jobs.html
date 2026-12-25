@@ -1,0 +1,28 @@
+{% extends "delivery/base.html" %}
+{% block title %}Saved jobs{% endblock %}
+{% block content %}
+<h2>Saved jobs ({{ saved_entries|length }})</h2>
+<div class="jobs-grid">
+    {% for entry in saved_entries %}{% with job=entry.job %}
+    <div class="job-card">
+        <img src="{{ job.company_logo }}" class="logo-thumb" alt="{{ job.company_name }} logo">
+        <h4>{{ job.job_title }}</h4>
+        <span class="company">{{ job.company_name }}</span>
+        <div class="job-meta">
+            <span class="badge {% if job.job_status == 'Active' %}badge-active{% else %}badge-closed{% endif %}">{{ job.job_status }}</span>
+            <span class="badge badge-fulltime">{{ job.employment_type }}</span>
+        </div>
+        <p>{{ job.job_location }} · {{ job.experience_required }}</p>
+        <p><strong>{{ job.salary_package }}</strong></p>
+        <p>Skills: {{ job.required_skills|truncatechars:60 }}</p>
+        <div class="job-actions">
+            <a href="{% url 'job_details' job.id %}" class="btn">Details</a>
+            <form class="inline" method="post" action="{% url 'remove_saved_job' entry.id %}">{% csrf_token %}<button class="btn-danger">Remove</button></form>
+        </div>
+    </div>
+    {% endwith %}{% empty %}<div class="empty-state">Nothing saved yet.</div>{% endfor %}
+</div>
+{% if saved_entries %}
+<form class="inline" method="post" action="{% url 'submit_application' %}">{% csrf_token %}<button class="btn-success">Apply to all open saved jobs</button></form>
+{% endif %}
+{% endblock %}

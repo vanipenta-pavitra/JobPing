@@ -1,0 +1,15 @@
+{% extends "delivery/base.html" %}
+{% block title %}{% if job %}Update job{% else %}Post job{% endif %}{% endblock %}
+{% block content %}
+<h2>{% if job %}Update job{% else %}Post a new job{% endif %}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+        {% for field in form %}
+            <div {% if field.name == 'job_description' or field.name == 'required_skills' %}class="form-group-full"{% endif %}>{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+        {% endfor %}
+    </div>
+    <button type="submit">Save job</button>
+</form>
+{% endblock %}

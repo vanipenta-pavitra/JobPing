@@ -1,0 +1,11 @@
+{% extends "delivery/base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<h2>Applications{% if job %} for {{ job.job_title }}{% endif %}</h2>
+<div class="table-wrap"><table>
+    <tr><th>Candidate</th><th>Email</th><th>Phone</th><th>Job</th><th>Company</th><th>Applied</th><th>Status</th></tr>
+    {% for app in applications %}
+    <tr><td>{{ app.applicant.name }}</td><td>{{ app.applicant.email }}</td><td>{{ app.applicant.phone }}</td><td>{{ app.job.job_title }}</td><td>{{ app.job.company_name }}</td><td>{{ app.applied_at|date:"d M Y" }}</td><td>{{ app.status }}</td></tr>
+    {% empty %}<tr><td colspan="7">No applications yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
